@@ -25,7 +25,12 @@ of an account's positions + collateral together.
 - Next.js 15 (App Router) + React 19, deployed on Vercel
 - `@drift-labs/sdk` 2.160.0-beta.4 (matches the deployed devnet program
   2.160.0), Drift v2 program
-  `dRiftyHA39MWEi3m9aunc5MzRF1JYuBsbn6VPcn33UH`
+  `dRiftyHA39MWEi3m9aunc5MzRF1JYuBsbn6VPcn33UH`. The server loads the
+  SDK's **browser build** (`@drift-labs/sdk/lib/browser`): the node build
+  eagerly requires the Yellowstone gRPC native module, whose `.node` binary
+  needs GLIBC_2.38 — Vercel's runtime does not have it, so the build fails
+  collecting `/api/health`. The browser build has no native dependency and
+  the polling HTTP reads behave identically.
 - **Devnet only.** Read-only: the server uses a throwaway dummy wallet, never
   signs anything, never touches mainnet or real funds.
 - All Drift reads are plain HTTP RPC with **polling** account subscriptions —

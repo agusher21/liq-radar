@@ -18,3 +18,4 @@ e2e/*.png
 
 # OS
 .DS_Store
+.vercel

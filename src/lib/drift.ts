@@ -1,9 +1,18 @@
 /**
  * Server-only Drift reads for Liq Radar.
  *
- * The Drift SDK (@drift-labs/sdk@2.156.0) ships a CJS build, so this module
- * loads it explicitly via createRequire and never touches ESM `import` for
- * the SDK (same pattern as the pm-AMM dashboard's src/lib/solana.ts).
+ * The Drift SDK (@drift-labs/sdk@2.160.0-beta.4) ships a CJS build, so this
+ * module loads it explicitly via createRequire and never touches ESM `import`
+ * for the SDK (same pattern as the pm-AMM dashboard's src/lib/solana.ts).
+ *
+ * BROWSER BUILD, not the node build: the node build eagerly requires the
+ * Yellowstone gRPC native module (@triton-one/yellowstone-grpc-napi), whose
+ * .node binary needs GLIBC_2.38 — Vercel's runtime does not have it, so the
+ * build fails collecting /api/health. The browser build has no native
+ * dependency (its grpc chain is JS-only) and loads fine on Vercel; we only
+ * use polling HTTP reads, never grpc or websockets, so the browser build
+ * behaves identically for our calls. Verified: require() of the browser
+ * build works in Node and the health reads are byte-identical.
  *
  * READ-ONLY: a throwaway dummy wallet is used — no keypair, no signer, no
  * transaction is ever built or sent. All reads are plain HTTP RPC.
@@ -24,7 +33,7 @@ const require = createRequire(import.meta.url);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const { Connection, PublicKey, Keypair }: any = require("@solana/web3.js");
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const driftSdk: any = require("@drift-labs/sdk");
+const driftSdk: any = require("@drift-labs/sdk/lib/browser");
 const {
   DriftClient,
   BulkAccountLoader,
