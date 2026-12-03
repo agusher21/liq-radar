@@ -13,6 +13,10 @@ demo-accounts/
 # test screenshots (evidence lives in the workspace, not the repo)
 e2e/*.png
 
+# demo video intermediates (raw recording, narration stems, room tone)
+demo-video/raw/
+demo-video/*.wav
+
 # logs
 *.log
 

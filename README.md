@@ -86,6 +86,19 @@ vercel --prod   # from this directory; Root Directory = liq-radar
 
 Pushes do NOT auto-redeploy — redeploy via the Vercel CLI after each push.
 
+Live: **https://liq-radar.vercel.app**
+
+## Demo video
+
+`demo-video/liq-radar-demo-v1.mp4` (32s, 1280×900) — real screen recording
+of the app being used (paste → verdict, demo chips, invalid input), with
+voiceover in short sentences + room tone underneath. Recorded with
+`demo-video/record.cjs` (Playwright video capture against the local build —
+the VM's Chromium cannot reach the public internet, so the live URL could
+not be recorded directly; the page is the same production build).
+Final-media check passed: narration covers every scene, room tone mean
+−58.8 dB vs narration −27.6 dB (~31 dB below), no clipping (max −3.9 dB).
+
 ## Hackathon
 
 - Hackathon: https://hackathons.solana.com/hackathons/perps-and-prediction-markets
