@@ -25,5 +25,8 @@
   },
   "engines": {
     "node": "22.x"
+  },
+  "overrides": {
+    "uuid": "^9.0.1"
   }
 }
