@@ -1,0 +1,20 @@
+# dependencies + build output
+node_modules/
+.next/
+out/
+
+# local env / secrets — NEVER commit keypairs
+.env
+.env.*
+demo-accounts/
+*.json.key
+*-wallet.json
+
+# test screenshots (evidence lives in the workspace, not the repo)
+e2e/*.png
+
+# logs
+*.log
+
+# OS
+.DS_Store

@@ -1,0 +1,20 @@
+const { Connection, PublicKey, Keypair } = require('@solana/web3.js');
+const { DriftClient, BulkAccountLoader, Wallet, initialize } = require('@drift-labs/sdk');
+(async () => {
+  const cfg = initialize({ env: 'devnet' });
+  const connection = new Connection('https://api.devnet.solana.com', { commitment: 'confirmed' });
+  const loader = new BulkAccountLoader(connection, 'confirmed', 1000);
+  const dc = new DriftClient({ connection, wallet: new Wallet(Keypair.generate()), env: 'devnet', programID: new PublicKey(cfg.DRIFT_PROGRAM_ID), accountSubscription: { type: 'polling', accountLoader: loader } });
+  await dc.subscribe();
+  await dc.fetchAccounts();
+  const s0 = dc.getSpotMarketAccount(0);
+  console.log('spot0 oracle:', s0.oracle.toBase58());
+  console.log('spot0 oracleSource:', JSON.stringify(s0.oracleSource));
+  const oracleAcc = await connection.getAccountInfo(s0.oracle);
+  console.log('oracle account exists:', !!oracleAcc, 'owner:', oracleAcc?.owner.toBase58());
+  const unk = new PublicKey('9VCioxmni2gDLv11qufWzT3RDERhQE4iY5Gf7NTfYyAV');
+  const unkAcc = await connection.getAccountInfo(unk);
+  console.log('[7] account exists:', !!unkAcc, 'owner:', unkAcc?.owner.toBase58(), 'len:', unkAcc?.data.length);
+  console.log('state oracle guard rails:', JSON.stringify(dc.getStateAccount()?.oracleGuardRails));
+  await dc.unsubscribe(); loader.stopPolling(); process.exit(0);
+})().catch(e => { console.error('ERR', e.message); process.exit(1); });

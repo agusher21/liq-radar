@@ -1,0 +1,87 @@
+# Liq Radar
+
+**Paste any Drift wallet address — instantly see if it's about to get liquidated. 1 move.**
+
+One-page web app for the Solana **Perps and Prediction Markets** hackathon
+(main track, $50,000). Built after BanzaiOdds (a Telegram pm-AMM bot) was
+stopped for being too complicated to operate — Liq Radar is the opposite:
+paste an address, the verdict appears by itself. No wallet connect, no
+signing, no transaction, no button, no confirm flow.
+
+## What it shows
+
+- **Health 0–100** (liquidation at 0) with a green / yellow / red verdict
+- Leverage, total collateral vs maintenance margin, free collateral,
+  unrealized PnL
+- Per open perp position: side, size, entry price, current oracle price,
+  liquidation price (estimate from the Drift SDK) and distance to liquidation
+
+Health is per-account (Drift subaccount 0) — a wallet address, not a token
+name, because thousands of wallets hold the same token and health covers all
+of an account's positions + collateral together.
+
+## Stack
+
+- Next.js 15 (App Router) + React 19, deployed on Vercel
+- `@drift-labs/sdk` 2.160.0-beta.4 (matches the deployed devnet program
+  2.160.0), Drift v2 program
+  `dRiftyHA39MWEi3m9aunc5MzRF1JYuBsbn6VPcn33UH`
+- **Devnet only.** Read-only: the server uses a throwaway dummy wallet, never
+  signs anything, never touches mainnet or real funds.
+- All Drift reads are plain HTTP RPC with **polling** account subscriptions —
+  no websocket (devnet `wss://` dies through proxies with EPROTO).
+
+## Run locally
+
+```bash
+npm install
+npm run dev   # http://localhost:3000
+```
+
+## API
+
+```
+GET /api/health?address=<base58 wallet address>
+```
+
+- `200` — health view JSON (see `src/lib/drift.ts` `HealthView`)
+- `400` `missing_address` / `invalid_address` — not a base58 Solana address
+- `404` `no_drift_account` — wallet has no Drift account on devnet (sub 0)
+- `502` `drift_read_failed` — RPC/SDK read failed
+
+## Demo accounts (devnet)
+
+The two one-tap demo chips point at **real Drift accounts found live on
+devnet** — they are owned by other devnet users, not by us. Verified
+3 Dec 2026 (values drift as their owners trade):
+
+| Account | Address | Verified state |
+| --- | --- | --- |
+| Healthy demo | `9qJW4iQ425Bz9DRHTRBtXUs4cd68XTJoFYN9xmF9my7n` | Health 99, lev 0.04x, $2.37M collateral, 3 positions (BTC/SOL/PYTH longs) |
+| Risky demo | `2Ym3QkbXGEZSLDSERE6zCuar6fMCHTzvmw2He3MSL1s9` | Health 48, lev 0.48x, $1,495 collateral; SOL-PERP short −121 SOL from $211 entry — only 6.4% from its $95.27 liq price |
+
+Why existing accounts instead of our own: Drift devnet **deposits are
+currently broken program-side**. A deposit ix built by the SDK fails
+simulation with `SpotMarketNotFound` (6087) in every remaining-accounts
+order tried (SDK order, spot-first, spot-only), on SDK 2.156.0 and
+2.160.0-beta.4 alike, even though the spot-market-0 account passed in is
+genuine (correct discriminator, 776 bytes, market_index 0). The last 40
+Drift program transactions on devnet contain zero deposits. The faucet mint
+and `initializeUser` still work — only the deposit step fails, so no new
+positions can be opened. Fallback: `scripts/scan-positions.cjs` scanned all
+3,368 devnet User accounts and found 391 with open perp positions; the two
+demo chips above are subaccount-0 accounts from that scan
+(`scripts/shortlist-demo.cjs`).
+
+## Deploy
+
+```bash
+vercel --prod   # from this directory; Root Directory = liq-radar
+```
+
+Pushes do NOT auto-redeploy — redeploy via the Vercel CLI after each push.
+
+## Hackathon
+
+- Hackathon: https://hackathons.solana.com/hackathons/perps-and-prediction-markets
+- Submissions close Wed 9 Dec 2026 04:00 WIB. Judges: World, Phoenix, Solflare.
