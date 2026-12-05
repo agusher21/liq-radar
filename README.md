@@ -16,6 +16,24 @@ signing, no transaction, no button, no confirm flow.
 - Per open perp position: side, size, entry price, current oracle price,
   liquidation price (estimate from the Drift SDK) and distance to liquidation
 
+## Polish — 5 Dec 2026 (post-submit, entry still editable until 9 Dec 04:00 WIB)
+
+- **Action line under every verdict** (pattern: CircuitSOL's escalation ladder
+  — each risk state maps to a clear next move): HEALTHY → "No action needed…",
+  AT RISK → "Watch it — consider adding collateral…", DANGER → "Act soon…".
+- **"Safe" distance** for positions with no liquidation price at any price
+  ≥ $0 (was a bare "—" on 2 of the healthy demo's 3 rows); footnote explains it.
+- **Prediction-market callout**: when any position is a prediction market
+  (symbol contains `PREDICT`), a note says Liq Radar reads perps and
+  prediction markets alike — the risky demo shows it live (KAMALA position).
+- **Demo chips no longer hardcode health numbers** ("Healthy demo" /
+  "Risky demo") — the live accounts' health drifts as their owners trade.
+- **Invalid input**: non-base58 input now gets a friendly 400
+  ("That doesn't look like a wallet address…") instead of a confusing 502
+  from the SDK.
+- **Link preview**: `public/og.png` (1200×630) + Open Graph / Twitter
+  metadata, and an `icon.svg` favicon.
+
 Health is per-account (Drift subaccount 0) — a wallet address, not a token
 name, because thousands of wallets hold the same token and health covers all
 of an account's positions + collateral together.

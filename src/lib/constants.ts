@@ -25,6 +25,6 @@ export const TOKEN_FAUCET_PROGRAM_ID = "V4v1mQiAdLz4qwckEb45WqHYceYizoib39cDBHSW
  *             -121 SOL from $211 entry — only 6.4% from its $95.27 liq price.
  */
 export const DEMO_ACCOUNTS: { label: string; kind: "healthy" | "risky"; address: string }[] = [
-  { label: "Healthy demo · health 99", kind: "healthy", address: "9qJW4iQ425Bz9DRHTRBtXUs4cd68XTJoFYN9xmF9my7n" },
-  { label: "Risky demo · health 48", kind: "risky", address: "2Ym3QkbXGEZSLDSERE6zCuar6fMCHTzvmw2He3MSL1s9" },
+  { label: "Healthy demo", kind: "healthy", address: "9qJW4iQ425Bz9DRHTRBtXUs4cd68XTJoFYN9xmF9my7n" },
+  { label: "Risky demo", kind: "risky", address: "2Ym3QkbXGEZSLDSERE6zCuar6fMCHTzvmw2He3MSL1s9" },
 ];

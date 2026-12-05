@@ -40,12 +40,32 @@ type Status =
   | { kind: "error"; message: string }
   | { kind: "ok"; data: HealthView };
 
-const BAND_LABEL: Record<Band, { text: string; cls: string }> = {
-  healthy: { text: "HEALTHY — far from liquidation", cls: "band-healthy" },
-  "at-risk": { text: "AT RISK — watch this account", cls: "band-atrisk" },
-  danger: { text: "DANGER — close to liquidation", cls: "band-danger" },
-  liquidated: { text: "LIQUIDATED — health is 0", cls: "band-danger" },
-  "no-positions": { text: "NO POSITIONS — nothing to liquidate", cls: "band-neutral" },
+const BAND_LABEL: Record<Band, { text: string; cls: string; action: string }> = {
+  healthy: {
+    text: "HEALTHY — far from liquidation",
+    cls: "band-healthy",
+    action: "No action needed — this account can absorb a big price move before any liquidation.",
+  },
+  "at-risk": {
+    text: "AT RISK — watch this account",
+    cls: "band-atrisk",
+    action: "Watch it — consider adding collateral or trimming the position closest to liquidation.",
+  },
+  danger: {
+    text: "DANGER — close to liquidation",
+    cls: "band-danger",
+    action: "Act soon — add collateral or close positions; a small price move can liquidate this account.",
+  },
+  liquidated: {
+    text: "LIQUIDATED — health is 0",
+    cls: "band-danger",
+    action: "Health is 0 — this account is at or below its liquidation point.",
+  },
+  "no-positions": {
+    text: "NO POSITIONS — nothing to liquidate",
+    cls: "band-neutral",
+    action: "Nothing to do — no open positions to liquidate.",
+  },
 };
 
 function fmtUsd(n: number): string {
@@ -195,6 +215,7 @@ export default function Home() {
                   ? "This account holds collateral but has no open perp positions."
                   : `Liquidation at health 0. ${data.positions.length} open perp position${data.positions.length > 1 ? "s" : ""}.`}
               </div>
+              <div className="verdict-action">{band.action}</div>
               <div className="gauge" aria-hidden="true">
                 <div
                   className="gauge-fill"
@@ -261,8 +282,8 @@ export default function Home() {
                       <td>${fmtNum(p.entryPrice)}</td>
                       <td>${fmtNum(p.oraclePrice)}</td>
                       <td>{p.liqPrice > 0 ? `$${fmtNum(p.liqPrice)}` : "—"}</td>
-                      <td className={p.liqDistancePct < 10 ? "neg" : ""}>
-                        {p.liqPrice > 0 ? `${fmtNum(p.liqDistancePct, 1)}%` : "—"}
+                      <td className={p.liqPrice > 0 ? (p.liqDistancePct < 10 ? "neg" : "") : "pos"}>
+                        {p.liqPrice > 0 ? `${fmtNum(p.liqDistancePct, 1)}%` : "Safe"}
                       </td>
                       <td className={p.unrealizedPnlUsdc < 0 ? "neg" : "pos"}>{fmtUsd(p.unrealizedPnlUsdc)}</td>
                     </tr>
@@ -271,9 +292,16 @@ export default function Home() {
               </table>
               <p className="footnote">
                 * Liquidation prices are estimates from the Drift SDK — the exact
-                liquidation price also depends on funding and price moves. Health is
-                read live from devnet for subaccount 0.
+                liquidation price also depends on funding and price moves. Positions
+                marked “Safe” have no liquidation price at any price ≥ $0 with
+                current collateral. Health is read live from devnet for subaccount 0.
               </p>
+              {data.positions.some((p) => p.symbol.includes("PREDICT")) && (
+                <p className="predict-note">
+                  Prediction market included — Liq Radar reads perps and prediction
+                  markets alike.
+                </p>
+              )}
             </div>
           )}
 

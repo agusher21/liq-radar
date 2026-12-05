@@ -2,9 +2,23 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://liq-radar.vercel.app"),
   title: "Liq Radar — Drift liquidation health, in 1 move",
   description:
     "Paste any Drift wallet address and instantly see if it is about to get liquidated. Solana devnet, read-only — no wallet, no signing, no funds.",
+  openGraph: {
+    title: "Liq Radar — will this wallet get liquidated?",
+    description:
+      "Paste any Drift wallet address. The verdict appears by itself — 1 move. No wallet connect, no signing, no transaction. Solana devnet, read-only.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Liq Radar — Drift liquidation health" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Liq Radar — will this wallet get liquidated?",
+    description:
+      "Paste any Drift wallet address. The verdict appears by itself — 1 move. Solana devnet, read-only.",
+    images: ["/og.png"],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

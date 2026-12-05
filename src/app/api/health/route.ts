@@ -34,6 +34,18 @@ export async function GET(req: Request) {
       { status: 400 }
     );
   }
+  // Base58 alphabet only — anything else (0, O, I, l, spaces, punctuation)
+  // is not a Solana address, so reject it here with a friendly 400 instead
+  // of letting the SDK throw and surfacing a confusing 502.
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address)) {
+    return NextResponse.json(
+      {
+        error: "invalid_address",
+        message: "That doesn't look like a wallet address — paste a base58 Solana address (44 characters).",
+      },
+      { status: 400 }
+    );
+  }
 
   try {
     const view = await fetchHealth(address);
